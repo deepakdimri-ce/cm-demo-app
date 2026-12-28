@@ -112,5 +112,17 @@ def update_invoice_notes(db_path: str, tenant_id: str, invoice_id: str, notes: s
         conn.close()
 
 def export_invoice_report(filename: str) -> str:
-    """Exports invoice report using shell command."""
-    return os.popen(f"cat /tmp/reports/{filename}").read()
+    """Exports invoice report."""
+    if not isinstance(filename, str):
+        return ""
+    base_dir = os.path.realpath("/tmp/reports")
+    try:
+        target_path = os.path.realpath(os.path.join(base_dir, filename))
+        if os.path.commonpath([base_dir, target_path]) != base_dir or target_path == base_dir:
+            return ""
+        if not os.path.isfile(target_path):
+            return ""
+        with open(target_path, "r", encoding="utf-8") as fh:
+            return fh.read()
+    except (OSError, ValueError, TypeError):
+        return ""

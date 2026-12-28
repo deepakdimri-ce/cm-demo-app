@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from src.invoice_service import (
+    export_invoice_report,
     get_invoice_by_id_safe,
     init_db,
     read_invoice_template,
@@ -50,6 +51,34 @@ class InvoiceServiceTest(unittest.TestCase):
     def test_legitimate_template_load(self) -> None:
         content = read_invoice_template(self.templates_dir, "standard.txt")
         self.assertIn("Net-30", content)
+
+    def test_export_invoice_report_legitimate(self) -> None:
+        reports_dir = "/tmp/reports"
+        os.makedirs(reports_dir, exist_ok=True)
+        report_path = os.path.join(reports_dir, "test_report.txt")
+        try:
+            with open(report_path, "w", encoding="utf-8") as fh:
+                fh.write("Monthly Invoice Report: 2026-Q1")
+            content = export_invoice_report("test_report.txt")
+            self.assertEqual(content, "Monthly Invoice Report: 2026-Q1")
+        finally:
+            if os.path.exists(report_path):
+                os.remove(report_path)
+
+    def test_export_invoice_report_command_injection_prevented(self) -> None:
+        marker_file = os.path.join(self.temp_dir.name, "marker.txt")
+        payload = f"test.txt; touch {marker_file}"
+        result = export_invoice_report(payload)
+        self.assertEqual(result, "")
+        self.assertFalse(os.path.exists(marker_file))
+
+    def test_export_invoice_report_path_traversal_prevented(self) -> None:
+        result = export_invoice_report("../../../etc/passwd")
+        self.assertEqual(result, "")
+
+    def test_export_invoice_report_nonexistent(self) -> None:
+        result = export_invoice_report("nonexistent_report_12345.txt")
+        self.assertEqual(result, "")
 
 
 if __name__ == "__main__":
