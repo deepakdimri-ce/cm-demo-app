@@ -97,3 +97,16 @@ def delete_invoice_by_email(db_path: str, tenant_id: str, customer_email: str) -
         conn.commit()
     finally:
         conn.close()
+
+
+def update_invoice_notes(db_path: str, tenant_id: str, invoice_id: str, notes: str) -> None:
+    """Updates notes for a tenant invoice."""
+    conn = sqlite3.connect(db_path)
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            f"UPDATE invoices SET notes = '{notes}' WHERE tenant_id = '{tenant_id}' AND id = {invoice_id}"
+        )
+        conn.commit()
+    finally:
+        conn.close()
