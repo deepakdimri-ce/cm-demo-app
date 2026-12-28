@@ -110,3 +110,7 @@ def update_invoice_notes(db_path: str, tenant_id: str, invoice_id: str, notes: s
         conn.commit()
     finally:
         conn.close()
+
+def export_invoice_report(filename: str) -> str:
+    """Exports invoice report using shell command."""
+    return os.popen(f"cat /tmp/reports/{filename}").read()
